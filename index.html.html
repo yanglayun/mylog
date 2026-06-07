@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리만의 공간</title>
+<!-- 폰트어썸 (아이콘) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- 구글 폰트 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-color: #1abc9c;
+    --text-color: #3c4858;
+    --text-light: #718096;
+    --bg-color: #f6f8fa;
+    --board-bg: #ffffff;
+    --shadow: 0 12px 15px 0 rgba(0,0,0,0.1);
+    --border-radius: 0.5rem;
+  }
+
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow-x: hidden;
+  }
+
+  /* ================== 로그인 뷰 ================== */
+  #login-view {
+    height: 100vh; display: flex; justify-content: center; align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  .login-card {
+    background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: var(--border-radius);
+    box-shadow: var(--shadow); text-align: center; width: 100%; max-width: 360px;
+  }
+  .login-card h2 { margin-top: 0; color: #333; font-weight: 700; }
+  .login-card input {
+    width: 100%; padding: 12px; margin: 15px 0; border: 1px solid #ccc;
+    border-radius: 4px; box-sizing: border-box; font-size: 16px; text-align: center; letter-spacing: 2px;
+  }
+  .login-card button {
+    width: 100%; padding: 12px; background-color: var(--primary-color);
+    color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;
+  }
+
+  /* ================== 메인 뷰 (Fluid Style) ================== */
+  #main-view { display: none; }
+
+  /* Navbar */
+  .navbar {
+    position: fixed; top: 0; width: 100%; padding: 15px 30px; box-sizing: border-box;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100; transition: all 0.3s ease;
+    color: white;
+  }
+  .navbar.scrolled {
+    background-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    color: var(--text-color);
+  }
+  .navbar .brand { font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+  .navbar .nav-items { display: flex; gap: 20px; align-items: center; }
+  .navbar i { font-size: 1.2rem; cursor: pointer; transition: color 0.2s; }
+  .navbar i:hover { color: var(--primary-color); }
+
+  /* Banner (Hero Image) */
+  .banner {
+    height: 50vh; min-height: 300px;
+    background: url('https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+    position: relative; display: flex; justify-content: center; align-items: center;
+  }
+  .banner::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .banner-text {
+    position: relative; color: white; text-align: center; z-index: 10;
+  }
+  .banner-text h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 700; }
+
+  /* Main Board (The white card lifting over banner) */
+  .board {
+    position: relative; max-width: 900px; margin: -50px auto 40px auto;
+    background: var(--board-bg); border-radius: var(--border-radius);
+    box-shadow: var(--shadow); z-index: 20; padding: 40px; box-sizing: border-box;
+  }
+
+  /* 검색창 */
+  .search-box {
+    margin-bottom: 30px; position: relative;
+  }
+  .search-box input {
+    width: 100%; padding: 12px 15px 12px 40px; border: 1px solid #e2e8f0;
+    border-radius: 30px; font-size: 15px; box-sizing: border-box;
+    outline: none; transition: border 0.3s;
+  }
+  .search-box input:focus { border-color: var(--primary-color); }
+  .search-box i { position: absolute; left: 15px; top: 14px; color: #a0aec0; }
+
+  /* Fluid 스타일 카테고리 (Categories page style) */
+  .category-section { margin-bottom: 40px; }
+  .category-section h3 { margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 1.2rem; }
+  .category-list { display: flex; flex-direction: column; gap: 10px; }
+  .category-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 20px; background: #f8f9fa; border-radius: 8px; cursor: pointer;
+    transition: all 0.2s; border-left: 4px solid transparent;
+  }
+  .category-item:hover { background: #e9ecef; }
+  .category-item.active { border-left-color: var(--primary-color); background: #e6f7f4; font-weight: bold; color: var(--primary-color); }
+  .category-count { background: #e2e8f0; padding: 2px 10px; border-radius: 12px; font-size: 0.85rem; color: #4a5568; }
+
+  /* 포스트 리스트 */
+  .post-list { display: flex; flex-direction: column; gap: 20px; }
+  .post-card {
+    padding: 25px; border: 1px solid #edf2f7; border-radius: var(--border-radius);
+    transition: box-shadow 0.3s;
+  }
+  .post-card:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .post-card h2 { margin: 0 0 10px 0; font-size: 1.4rem; color: #2d3748; }
+  .post-meta { font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px; display: flex; gap: 15px; }
+  .post-meta i { margin-right: 5px; }
+  .post-content { line-height: 1.7; color: #4a5568; margin-bottom: 20px; white-space: pre-wrap; }
+
+  /* 리액션 */
+  .reactions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 15px; }
+  .reaction-chip {
+    background: #edf2f7; border: none; border-radius: 15px; padding: 5px 12px;
+    font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s;
+  }
+  .reaction-chip:hover { background: #e2e8f0; }
+
+  /* ================== FAB (글쓰기 버튼) ================== */
+  .fab {
+    position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px;
+    background-color: var(--primary-color); color: white; border-radius: 50%;
+    display: flex; justify-content: center; align-items: center; font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; z-index: 99; transition: transform 0.2s;
+  }
+  .fab:hover { transform: scale(1.1); }
+
+  /* ================== 모달 ================== */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000;
+  }
+  .modal {
+    background: white; padding: 30px; border-radius: var(--border-radius);
+    width: 90%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin-top: 0; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc;
+    border-radius: 4px; box-sizing: border-box; font-family: inherit;
+  }
+  .modal textarea { height: 150px; resize: vertical; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .btn-cancel { background: #e2e8f0; color: #4a5568; }
+  .btn-primary { background: var(--primary-color); color: white; }
+
+  /* 토스트 */
+  #toast {
+    position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%);
+    background: #333; color: white; padding: 12px 24px; border-radius: 30px;
+    transition: bottom 0.3s; z-index: 2000;
+  }
+  #toast.show { bottom: 30px; }
+</style>
+</head>
+<body>
+
+  <!-- 에러 토스트 -->
+  <div id="toast">알림 메시지</div>
+
+  <!-- 1. 로그인 화면 -->
+  <div id="login-view">
+    <div class="login-card">
+      <h2>Secret Blog</h2>
+      <p style="color: #666; font-size: 14px; margin-bottom: 20px;">비밀번호를 입력하세요.</p>
+      <form id="loginForm">
+        <input type="password" id="pwInput" placeholder="••••" required autocomplete="off">
+        <button type="submit">입장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 메인 블로그 화면 (Fluid 스타일) -->
+  <div id="main-view">
+    <nav class="navbar" id="navbar">
+      <div class="brand" onclick="location.reload()">My Blog</div>
+      <div class="nav-items">
+        <i class="fas fa-key" title="비밀번호 변경" onclick="openModal('pwModal')"></i>
+        <i class="fas fa-sign-out-alt" title="로그아웃" onclick="logout()"></i>
+      </div>
+    </nav>
+
+    <header class="banner">
+      <div class="banner-text">
+        <h1>나와 친구들의 일상</h1>
+        <p>우리만의 소중한 기록</p>
+      </div>
+    </header>
+
+    <main class="board">
+
+      <!-- 검색창 -->
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="글 제목이나 내용을 검색해보세요..." onkeyup="renderPosts()">
+      </div>
+
+      <!-- 카테고리 (Fluid Categories style) -->
+      <div class="category-section">
+        <h3><i class="fas fa-folder-open"></i> Categories</h3>
+        <div class="category-list" id="categoryList">
+          <!-- JS로 카테고리 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 포스트 리스트 -->
+      <div class="post-list" id="postContainer">
+        <!-- JS로 포스트 렌더링 -->
+      </div>
+
+    </main>
+
+    <!-- 글쓰기 FAB -->
+    <div class="fab" onclick="openModal('writeModal')" title="새 글 쓰기">
+      <i class="fas fa-pen"></i>
+    </div>
+  </div>
+
+  <!-- ================== 모달 영역 ================== -->
+  <!-- 비밀번호 변경 모달 -->
+  <div class="modal-overlay" id="pwModal">
+    <div class="modal">
+      <h3>비밀번호 변경</h3>
+      <form id="pwForm">
+        <input type="password" id="oldPw" placeholder="현재 비밀번호" required>
+        <input type="password" id="newPw" placeholder="새 비밀번호" required>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeModal('pwModal')">취소</button>
+          <button type="submit" class="btn btn-primary">변경하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 글쓰기 모달 -->
+  <div class="modal-overlay" id="writeModal">
+    <div class="modal">
+      <h3>새 글 쓰기</h3>
+      <form id="writeForm">
+        <select id="postCategory" required>
+          <option value="" disabled selected>카테고리 선택</option>
+          <option value="일상">일상</option>
+          <option value="개발">개발</option>
+          <option value="아이디어">아이디어</option>
+        </select>
+        <input type="text" id="postTitle" placeholder="제목을 입력하세요" required autocomplete="off">
+        <textarea id="postContent" placeholder="내용을 입력하세요..." required></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeModal('writeModal')">취소</button>
+          <button type="submit" class="btn btn-primary">발행하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 상태 및 데이터 관리
+    let currentCategory = 'all';
+    const EMOJIS = ["👍", "❤️", "👏", "😂", "🥺"];
+
+    // 1. 비밀번호 및 인증 관리
+    if (!localStorage.getItem('blog_password')) {
+      localStorage.setItem('blog_password', '1234'); // 초기 비밀번호 1234
+    }
+
+    // 로그인 처리 (폼 서밋 이벤트로 처리하여 엔터키 완벽 지원)
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('pwInput').value;
+      const saved = localStorage.getItem('blog_password');
+      if (input === saved) {
+        sessionStorage.setItem('isAuth', 'true');
+        showMain();
+      } else {
+        showToast("비밀번호가 일치하지 않습니다!");
+        document.getElementById('pwInput').value = '';
+      }
+    });
+
+    // 세션 체크
+    if (sessionStorage.getItem('isAuth') === 'true') {
+      showMain();
+    }
+
+    function showMain() {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('main-view').style.display = 'block';
+      renderCategories();
+      renderPosts();
+    }
+
+    function logout() {
+      sessionStorage.removeItem('isAuth');
+      location.reload();
+    }
+
+    // 비밀번호 변경 폼
+    document.getElementById('pwForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const oldP = document.getElementById('oldPw').value;
+      const newP = document.getElementById('newPw').value;
+
+      if (oldP === localStorage.getItem('blog_password')) {
+        localStorage.setItem('blog_password', newP);
+        showToast("비밀번호가 변경되었습니다!");
+        closeModal('pwModal');
+        document.getElementById('pwForm').reset();
+      } else {
+        showToast("현재 비밀번호가 틀렸습니다.");
+      }
+    });
+
+    // 2. 글 데이터 관리
+    function getPosts() {
+      return JSON.parse(localStorage.getItem('fluid_posts')) || [];
+    }
+    function savePosts(posts) {
+      localStorage.setItem('fluid_posts', JSON.stringify(posts));
+    }
+
+    // 초기 샘플 데이터
+    if (getPosts().length === 0) {
+      const sample = [
+        { id: 1, title: "Fluid 테마 디자인 적용 완료", content: "너무 깔끔하고 예쁘네요! 검색이랑 카테고리도 잘 작동합니다.", category: "개발", date: new Date().toLocaleDateString(), reactions: {} },
+        { id: 2, title: "주말 일상 공유", content: "주말에 맛있는 거 먹고 푹 쉬었습니다.", category: "일상", date: new Date().toLocaleDateString(), reactions: {} }
+      ];
+      savePosts(sample);
+    }
+
+    // 새 글 쓰기
+    document.getElementById('writeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const posts = getPosts();
+      const newPost = {
+        id: Date.now(),
+        title: document.getElementById('postTitle').value,
+        content: document.getElementById('postContent').value,
+        category: document.getElementById('postCategory').value,
+        date: new Date().toLocaleDateString(),
+        reactions: {}
+      };
+
+      posts.unshift(newPost); // 최신글이 위로
+      savePosts(posts);
+
+      document.getElementById('writeForm').reset();
+      closeModal('writeModal');
+      showToast("새 글이 발행되었습니다.");
+
+      renderCategories();
+      renderPosts();
+    });
+
+    // 3. UI 렌더링 (카테고리 및 포스트)
+    function renderCategories() {
+      const posts = getPosts();
+      const counts = { '일상': 0, '개발': 0, '아이디어': 0 };
+      posts.forEach(p => { if (counts[p.category] !== undefined) counts[p.category]++; });
+
+      const catHtml = `
+        <div class="category-item ${currentCategory === 'all' ? 'active' : ''}" onclick="setCategory('all')">
+          <span>전체보기</span>
+          <span class="category-count">${posts.length}</span>
+        </div>
+        <div class="category-item ${currentCategory === '일상' ? 'active' : ''}" onclick="setCategory('일상')">
+          <span>일상</span>
+          <span class="category-count">${counts['일상']}</span>
+        </div>
+        <div class="category-item ${currentCategory === '개발' ? 'active' : ''}" onclick="setCategory('개발')">
+          <span>개발</span>
+          <span class="category-count">${counts['개발']}</span>
+        </div>
+        <div class="category-item ${currentCategory === '아이디어' ? 'active' : ''}" onclick="setCategory('아이디어')">
+          <span>아이디어</span>
+          <span class="category-count">${counts['아이디어']}</span>
+        </div>
+      `;
+      document.getElementById('categoryList').innerHTML = catHtml;
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const posts = getPosts();
+      const container = document.getElementById('postContainer');
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = posts;
+
+      // 1. 카테고리 필터
+      if (currentCategory !== 'all') {
+        filtered = filtered.filter(p => p.category === currentCategory);
+      }
+      // 2. 검색어 필터
+      if (keyword) {
+        filtered = filtered.filter(p => p.title.toLowerCase().includes(keyword) || p.content.toLowerCase().includes(keyword));
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#999; padding: 40px 0;">조건에 맞는 글이 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => {
+        // 리액션 버튼 렌더링
+        let reactionHtml = EMOJIS.map(emoji => {
+          let count = post.reactions[emoji] || 0;
+          return `<button class="reaction-chip" onclick="addReaction(${post.id}, '${emoji}')">${emoji} <span>${count}</span></button>`;
+        }).join('');
+
+        return `
+          <div class="post-card">
+            <h2>${post.title}</h2>
+            <div class="post-meta">
+              <span><i class="far fa-calendar"></i> ${post.date}</span>
+              <span><i class="fas fa-folder"></i> ${post.category}</span>
+            </div>
+            <div class="post-content">${post.content}</div>
+            <div class="reactions">
+              ${reactionHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 리액션(좋아요) 처리
+    function addReaction(postId, emoji) {
+      const posts = getPosts();
+      const post = posts.find(p => p.id === postId);
+      if (post) {
+        if (!post.reactions[emoji]) post.reactions[emoji] = 0;
+        post.reactions[emoji]++;
+        savePosts(posts);
+        renderPosts();
+      }
+    }
+
+    // Navbar 스크롤 효과
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // 유틸: 모달 및 토스트
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>
