@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리만의 공간</title>
+<style>
+  /* [CSS 변수] 테마 스위치를 위한 변수 선언 */
+  :root {
+    --bg-color: #f8fafc;
+    --primary-color: #2563eb; /* 기본값: 블루 */
+    --primary-hover: #1d4ed8;
+    --text-color: #1e293b;
+    --error-color: #ef4444;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0; 
+    background-color: var(--bg-color);
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    color: var(--text-color);
+    transition: background-color 0.3s ease;
+  }
+
+  /* ================== 1. 로그인 (Gatekeeper) 화면 ================== */
+  #login-view {
+    height: 100vh; display: flex; justify-content: center; align-items: center;
+  }
+  .login-container {
+    background: var(--card-bg); padding: 40px; border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: center; width: 100%; max-width: 360px;
+  }
+  .login-container h1 { font-size: 24px; margin-bottom: 8px; color: var(--primary-color); }
+  .login-container p { font-size: 14px; color: #64748b; margin-bottom: 24px; }
+
+  .input-group { margin-bottom: 20px; }
+  input[type="password"], input[type="text"] {
+    width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 8px; 
+    font-size: 16px; box-sizing: border-box; transition: border-color 0.3s ease;
+  }
+  input[type="password"] { text-align: center; letter-spacing: 4px; }
+  input:focus { outline: none; border-color: var(--primary-color); }
+
+  button.primary-btn {
+    width: 100%; padding: 14px; background-color: var(--primary-color); color: white; 
+    border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s;
+  }
+  button.primary-btn:hover { opacity: 0.9; }
+
+  /* 에러 애니메이션 & 토스트 */
+  .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; border-color: var(--error-color) !important; }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+  }
+  #toast {
+    visibility: hidden; min-width: 250px; background-color: var(--error-color); color: #fff;
+    text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 100;
+    top: 30px; left: 50%; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s, top 0.3s;
+  }
+  #toast.show { visibility: visible; opacity: 1; top: 50px; }
+
+  /* ================== 2. 메인 블로그 화면 ================== */
+  #main-view { display: none; padding: 40px 20px; max-width: 800px; margin: 0 auto; }
+
+  /* 헤더 & 테마 스위처 */
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .header h2 { color: var(--text-color); margin: 0; }
+  .theme-switcher { display: flex; gap: 10px; align-items: center; }
+  .color-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+  /* 노션 스타일 포스트 영역 */
+  .post-card { background: var(--card-bg); padding: 40px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; }
+  .post-title { font-size: 32px; font-weight: bold; margin-bottom: 20px; }
+  .notion-block { margin-bottom: 16px; line-height: 1.6; font-size: 16px; color: #475569; }
+
+  /* 리액션 (감정 표현) */
+  .reactions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+  .reaction-btn { 
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 20px; 
+    padding: 6px 12px; cursor: pointer; font-size: 14px; transition: 0.2s;
+  }
+  .reaction-btn:hover { background: #e2e8f0; }
+  .reaction-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+</style>
+</head>
+<body>
+
+  <!-- 에러 토스트 메시지 -->
+  <div id="toast">올바르지 않은 코드입니다. 다시 확인해 주세요!</div>
+
+  <!-- 1. 로그인 (Gatekeeper) 화면 -->
+  <div id="login-view">
+    <div class="login-container">
+      <h1>비밀의 방</h1>
+      <p>우리만의 공통 초대 코드를 입력해주세요.<br>(힌트: 1234)</p>
+      <form id="loginForm">
+        <div class="input-group">
+          <input type="password" id="inviteCode" placeholder="••••" required autocomplete="off">
+        </div>
+        <button type="submit" class="primary-btn" id="submitBtn">입장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 메인 블로그 화면 -->
+  <div id="main-view">
+    <div class="header">
+      <h2>프라이빗 블로그 🏡</h2>
+      <div class="theme-switcher">
+        <span style="font-size: 14px; color: #64748b;">테마 변경:</span>
+        <!-- 테마 색상 버튼들 -->
+        <div class="color-btn" style="background-color: #2563eb;" onclick="changeTheme('#2563eb')"></div> <!-- Blue -->
+        <div class="color-btn" style="background-color: #10b981;" onclick="changeTheme('#10b981')"></div> <!-- Mint -->
+        <div class="color-btn" style="background-color: #8b5cf6;" onclick="changeTheme('#8b5cf6')"></div> <!-- Purple -->
+        <div class="color-btn" style="background-color: #f43f5e;" onclick="changeTheme('#f43f5e')"></div> <!-- Coral -->
+      </div>
+    </div>
+
+    <!-- 임시 포스트 (노션 스타일 흉내) -->
+    <div class="post-card">
+      <div class="post-title">이번 주말 차박 캠핑 다녀온 썰</div>
+      <div class="notion-block">안녕 얘들아! 주말에 바닷가로 차박 다녀왔어.</div>
+      <div class="notion-block" style="border-left: 4px solid var(--primary-color); padding-left: 10px; background: #f8fafc;">
+        인용구: 진짜 너무 힐링되는 시간이었음... ✨
+      </div>
+      <div class="notion-block">다음에 다같이 시간 맞춰서 꼭 가자! 아래 이모지로 반응 남겨줘.</div>
+
+      <!-- 리액션 영역 -->
+      <div class="reactions" id="reactionContainer">
+        <!-- JS로 이모지 버튼들이 렌더링 됩니다 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 상태 관리 (localStorage 모방)
+    // ==========================================
+    const SECRET_CODE = "1234"; // 실습용 하드코딩 비밀번호
+    const emojis = ["👍", "❤️", "👏", "😂", "🥺", "😭", "😮", "🤔", "🥳", "🤫"];
+
+    // 로컬 스토리지에서 반응 데이터 불러오기 (없으면 초기화)
+    let reactionsData = JSON.parse(localStorage.getItem('reactions')) || {};
+    if (Object.keys(reactionsData).length === 0) {
+      emojis.forEach(e => reactionsData[e] = 0);
+    }
+
+    // ==========================================
+    // 1. 로그인 로직 (화면 전환)
+    // ==========================================
+    const loginView = document.getElementById('login-view');
+    const mainView = document.getElementById('main-view');
+    const loginForm = document.getElementById('loginForm');
+    const inviteCode = document.getElementById('inviteCode');
+    const toast = document.getElementById('toast');
+
+    // 세션 유지 체크 (새로고침해도 로그인 유지)
+    if (sessionStorage.getItem('isAuth') === 'true') {
+      showMainView();
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (inviteCode.value === SECRET_CODE) {
+        sessionStorage.setItem('isAuth', 'true'); // 세션 스토리지에 인증 저장
+        showMainView();
+      } else {
+        // 실패 애니메이션 및 토스트
+        inviteCode.value = '';
+        inviteCode.classList.remove('shake');
+        void inviteCode.offsetWidth; // 애니메이션 리셋 트릭
+        inviteCode.classList.add('shake');
+
+        toast.className = "show";
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+      }
+    });
+
+    function showMainView() {
+      loginView.style.display = 'none';
+      mainView.style.display = 'block';
+      loadTheme(); // 저장된 테마 불러오기
+      renderReactions(); // 반응 버튼 렌더링
+    }
+
+    // ==========================================
+    // 2. 테마 스위처 로직
+    // ==========================================
+    function changeTheme(color) {
+      document.documentElement.style.setProperty('--primary-color', color);
+      localStorage.setItem('themeColor', color); // 로컬 스토리지에 색상 저장
+    }
+
+    function loadTheme() {
+      const savedColor = localStorage.getItem('themeColor');
+      if (savedColor) {
+        document.documentElement.style.setProperty('--primary-color', savedColor);
+      }
+    }
+
+    // ==========================================
+    // 3. 리액션(이모지) 카운터 로직
+    // ==========================================
+    const reactionContainer = document.getElementById('reactionContainer');
+
+    function renderReactions() {
+      reactionContainer.innerHTML = '';
+
+      emojis.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.className = 'reaction-btn';
+        btn.innerHTML = `${emoji} <span id="count-${emoji}">${reactionsData[emoji]}</span>`;
+
+        btn.onclick = () => {
+          reactionsData[emoji]++; // 클릭 시 카운트 증가
+          localStorage.setItem('reactions', JSON.stringify(reactionsData)); // 로컬 스토리지에 저장
+          document.getElementById(`count-${emoji}`).innerText = reactionsData[emoji]; // UI 즉시 업데이트
+
+          // 클릭 효과
+          btn.classList.add('active');
+          setTimeout(() => btn.classList.remove('active'), 200);
+        };
+
+        reactionContainer.appendChild(btn);
+      });
+    }
+  </script>
+</body>
+</html>
